@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nifty Options Scanner — Team9 Cross + RSI50 Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#04060c;color:#c8daf5;font-family:'Rajdhani',sans-serif;min-height:100vh;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,229,160,.004) 3px,rgba(0,229,160,.004) 4px);}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px;position:relative;z-index:1;}
+.hdr{text-align:center;padding:28px 0 20px;margin-bottom:20px;
+  background:radial-gradient(ellipse 80% 120% at 50% 0%,rgba(0,229,160,.06),transparent 70%);}
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.2em;color:#00e5a0;border:1px solid #00e5a020;
+  padding:3px 12px;border-radius:20px;margin-bottom:8px;}
+.dot{width:6px;height:6px;border-radius:50%;background:#00e5a0;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+h1{font-family:'Orbitron',monospace;font-size:clamp(16px,3.5vw,32px);font-weight:900;
+  background:linear-gradient(90deg,#fff,#00e5a0 50%,#2d7ff9);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:16px 0;}
+.stat{background:#080c18;border:1px solid #131d2e;border-radius:8px;padding:10px;text-align:center;}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:8px;color:#304560;text-transform:uppercase;letter-spacing:.12em;}
+.stat-v{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;margin-top:3px;}
+::-webkit-scrollbar{width:3px;} ::-webkit-scrollbar-track{background:#131d2e;} ::-webkit-scrollbar-thumb{background:#1a2840;}
+.disc{text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:#0f1c2a;margin-top:30px;line-height:2;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="badge"><span class="dot"></span>NIFTY INTRADAY OPTIONS · TEAM9 CROSS · LIVE</div>
+    <h1>NIFTY OPTIONS SCANNER</h1>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#304560;margin-top:6px;line-height:1.8">
+      EMA9 × MA9 Cross + RSI(14) Cross 50 → ATM Bull/Bear Spread (200 pt width)<br>
+      Data: LIVE YAHOO FINANCE · Scan: 22 May 2026, 10:33 PM
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-l">Fire Signals</div><div class="stat-v" style="color:#f5c842">0</div></div>
+    <div class="stat"><div class="stat-l">Bull Spread</div><div class="stat-v" style="color:#00e5a0">0</div></div>
+    <div class="stat"><div class="stat-l">Bear Spread</div><div class="stat-v" style="color:#f56060">0</div></div>
+    <div class="stat"><div class="stat-l">Strategy</div><div class="stat-v" style="color:#2d7ff9;font-size:10px;margin-top:6px">TEAM9+RSI50</div></div>
+    <div class="stat"><div class="stat-l">Spread Width</div><div class="stat-v" style="color:#9d7cfc">200 pts</div></div>
+  </div>
+
+  <!-- STRATEGY RULES BOX -->
+  <div style="background:#080c18;border:1px solid #1a2840;border-left:3px solid #2d7ff9;
+              border-radius:8px;padding:14px;margin-bottom:18px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#2d7ff9;
+                 text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px">📋 YOUR STRATEGY RULES</div>
+    <div style="font-size:12px;line-height:1.8;color:#c8daf5">
+      <b>ENTRY CONDITION (BULLISH):</b><br>
+      1️⃣ EMA9 crosses above MA9 (Team9 Bull Cross) + 2️⃣ RSI(14) crosses above 50<br>
+      → <span style="color:#00e5a0">FIRE: BUY ATM CE + SELL (ATM+200) CE</span><br><br>
+      <b>ENTRY CONDITION (BEARISH):</b><br>
+      1️⃣ EMA9 crosses below MA9 + 2️⃣ RSI(14) crosses below 50<br>
+      → <span style="color:#f56060">FIRE: BUY ATM PE + SELL (ATM-200) PE</span>
+    </div>
+  </div>
+
+  
+        <div style="background:#080c18;border:2px solid #304560;border-radius:12px;
+                    padding:18px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#fff">
+                NIFTY 50
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#304560;margin-top:2px">
+                Spot: ₹23,748.85 | ATM: 23750 | Daily: UP | W-RSI: 49.3
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+                          color:#304560;padding:6px 14px;border:1px solid #30456040;
+                          border-radius:6px;background:#30456012">MIXED / WAIT</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:900;
+                          color:#f5c842;margin-top:4px">+0</div>
+            </div>
+          </div>
+
+          <!-- INDICATOR STRIP -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <div style="background:#0b1020;border:1px solid #00e5a040;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">EMA9 </span>
+              <span style="color:#00e5a0">23732.23</span>
+              <span style="color:#304560"> > MA9 </span>
+              <span style="color:#00e5a0">23724.83</span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #f5606040;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">RSI </span>
+              <span style="color:#f56060;font-weight:700">36.8</span>
+              <span style="color:#304560"> < 50 ↓</span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #1a2840;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">MACD </span>
+              <span style="color:#f56060">
+                BEAR
+              </span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #1a2840;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">VOL </span>
+              <span style="color:#304560">1.0x</span>
+            </div>
+          </div>
+
+          <!-- TRIGGERS -->
+          <div style="background:#0b1020;border:1px solid #1a2840;border-radius:6px;padding:10px 12px">
+            <div style="font-size:12px;padding:3px 0;color:#c8daf5">⏳ No clear Team9 cross yet</div>
+          </div>
+
+          
+            <div style="background:#0b1020;border:1px solid #1a2840;border-radius:8px;padding:12px;margin-top:12px">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#304560;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">
+                📊 ATM BULL CALL SPREAD — 200 PT WIDTH
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">BUY CE STRIKE</div>
+                  <div style="font-size:18px;font-weight:700;color:#00e5a0;font-family:'Orbitron',monospace">23750</div>
+                  <div style="font-size:10px;color:#c8daf5">Premium: ₹126.1</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">SELL CE STRIKE</div>
+                  <div style="font-size:18px;font-weight:700;color:#f97316;font-family:'Orbitron',monospace">23950</div>
+                  <div style="font-size:10px;color:#c8daf5">Premium: ₹49.2</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">NET DEBIT</div>
+                  <div style="font-size:16px;font-weight:700;color:#f5c842;font-family:'JetBrains Mono',monospace">₹76.9</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">MAX PROFIT</div>
+                  <div style="font-size:16px;font-weight:700;color:#00e5a0;font-family:'JetBrains Mono',monospace">₹123.1</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">BREAKEVEN</div>
+                  <div style="font-size:14px;font-weight:700;color:#2d7ff9;font-family:'JetBrains Mono',monospace">23826.9</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">REWARD : RISK</div>
+                  <div style="font-size:14px;font-weight:700;color:#9d7cfc;font-family:'JetBrains Mono',monospace">1 : 1.6</div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+        <div style="background:#080c18;border:2px solid #304560;border-radius:12px;
+                    padding:18px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#fff">
+                BANK NIFTY
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#304560;margin-top:2px">
+                Spot: ₹54,152.20 | ATM: 54150 | Daily: UP | W-RSI: 42.2
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+                          color:#304560;padding:6px 14px;border:1px solid #30456040;
+                          border-radius:6px;background:#30456012">MIXED / WAIT</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:900;
+                          color:#f5c842;margin-top:4px">+0</div>
+            </div>
+          </div>
+
+          <!-- INDICATOR STRIP -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <div style="background:#0b1020;border:1px solid #00e5a040;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">EMA9 </span>
+              <span style="color:#00e5a0">54063.94</span>
+              <span style="color:#304560"> > MA9 </span>
+              <span style="color:#00e5a0">54031.58</span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #f5606040;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">RSI </span>
+              <span style="color:#f56060;font-weight:700">45.0</span>
+              <span style="color:#304560"> < 50 ↓</span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #1a2840;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">MACD </span>
+              <span style="color:#00e5a0">
+                BULL
+              </span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #1a2840;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">VOL </span>
+              <span style="color:#304560">1.0x</span>
+            </div>
+          </div>
+
+          <!-- TRIGGERS -->
+          <div style="background:#0b1020;border:1px solid #1a2840;border-radius:6px;padding:10px 12px">
+            <div style="font-size:12px;padding:3px 0;color:#c8daf5">⏳ No clear Team9 cross yet</div>
+          </div>
+
+          
+            <div style="background:#0b1020;border:1px solid #1a2840;border-radius:8px;padding:12px;margin-top:12px">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#304560;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">
+                📊 ATM BULL CALL SPREAD — 200 PT WIDTH
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">BUY CE STRIKE</div>
+                  <div style="font-size:18px;font-weight:700;color:#00e5a0;font-family:'Orbitron',monospace">54150</div>
+                  <div style="font-size:10px;color:#c8daf5">Premium: ₹290.0</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">SELL CE STRIKE</div>
+                  <div style="font-size:18px;font-weight:700;color:#f97316;font-family:'Orbitron',monospace">54350</div>
+                  <div style="font-size:10px;color:#c8daf5">Premium: ₹198.5</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">NET DEBIT</div>
+                  <div style="font-size:16px;font-weight:700;color:#f5c842;font-family:'JetBrains Mono',monospace">₹91.5</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">MAX PROFIT</div>
+                  <div style="font-size:16px;font-weight:700;color:#00e5a0;font-family:'JetBrains Mono',monospace">₹108.5</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">BREAKEVEN</div>
+                  <div style="font-size:14px;font-weight:700;color:#2d7ff9;font-family:'JetBrains Mono',monospace">54241.5</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">REWARD : RISK</div>
+                  <div style="font-size:14px;font-weight:700;color:#9d7cfc;font-family:'JetBrains Mono',monospace">1 : 1.19</div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+        <div style="background:#080c18;border:2px solid #304560;border-radius:12px;
+                    padding:18px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#fff">
+                FIN NIFTY
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#304560;margin-top:2px">
+                Spot: ₹25,566.25 | ATM: 25550 | Daily: UP | W-RSI: 45.3
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+                          color:#304560;padding:6px 14px;border:1px solid #30456040;
+                          border-radius:6px;background:#30456012">MIXED / WAIT</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:900;
+                          color:#f5c842;margin-top:4px">+0</div>
+            </div>
+          </div>
+
+          <!-- INDICATOR STRIP -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <div style="background:#0b1020;border:1px solid #00e5a040;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">EMA9 </span>
+              <span style="color:#00e5a0">25539.17</span>
+              <span style="color:#304560"> > MA9 </span>
+              <span style="color:#00e5a0">25529.49</span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #f5606040;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">RSI </span>
+              <span style="color:#f56060;font-weight:700">41.3</span>
+              <span style="color:#304560"> < 50 ↓</span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #1a2840;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">MACD </span>
+              <span style="color:#f56060">
+                BEAR
+              </span>
+            </div>
+            <div style="background:#0b1020;border:1px solid #1a2840;
+                        border-radius:5px;padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:10px">
+              <span style="color:#304560">VOL </span>
+              <span style="color:#304560">1.0x</span>
+            </div>
+          </div>
+
+          <!-- TRIGGERS -->
+          <div style="background:#0b1020;border:1px solid #1a2840;border-radius:6px;padding:10px 12px">
+            <div style="font-size:12px;padding:3px 0;color:#c8daf5">⏳ No clear Team9 cross yet</div>
+          </div>
+
+          
+            <div style="background:#0b1020;border:1px solid #1a2840;border-radius:8px;padding:12px;margin-top:12px">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#304560;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">
+                📊 ATM BULL CALL SPREAD — 200 PT WIDTH
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">BUY CE STRIKE</div>
+                  <div style="font-size:18px;font-weight:700;color:#00e5a0;font-family:'Orbitron',monospace">25550</div>
+                  <div style="font-size:10px;color:#c8daf5">Premium: ₹144.9</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">SELL CE STRIKE</div>
+                  <div style="font-size:18px;font-weight:700;color:#f97316;font-family:'Orbitron',monospace">25750</div>
+                  <div style="font-size:10px;color:#c8daf5">Premium: ₹62.2</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">NET DEBIT</div>
+                  <div style="font-size:16px;font-weight:700;color:#f5c842;font-family:'JetBrains Mono',monospace">₹82.7</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">MAX PROFIT</div>
+                  <div style="font-size:16px;font-weight:700;color:#00e5a0;font-family:'JetBrains Mono',monospace">₹117.3</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">BREAKEVEN</div>
+                  <div style="font-size:14px;font-weight:700;color:#2d7ff9;font-family:'JetBrains Mono',monospace">25632.7</div>
+                </div>
+                <div style="background:#131d2e;border-radius:5px;padding:8px">
+                  <div style="font-size:9px;color:#304560;font-family:'JetBrains Mono',monospace">REWARD : RISK</div>
+                  <div style="font-size:14px;font-weight:700;color:#9d7cfc;font-family:'JetBrains Mono',monospace">1 : 1.42</div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+
+  <div class="disc">
+    LIVE YAHOO FINANCE · TEAM9 CROSS + RSI50 STRATEGY · 200pt ATM SPREAD<br>
+    EDUCATIONAL ONLY · NOT SEBI REGISTERED · VERIFY PREMIUMS WITH YOUR BROKER · TRADE WITH RISK MANAGEMENT
+  </div>
+</div>
+</body>
+</html>

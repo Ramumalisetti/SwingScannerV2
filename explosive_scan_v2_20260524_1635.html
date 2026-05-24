@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explosive Swing Detection Engine v2.0</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #e0e0e0; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+.container { max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 { font-size: 32px; margin-bottom: 5px; letter-spacing: 2px; color: #44ff44; text-shadow: 0 0 10px #44ff44; }
+.header p { font-size: 12px; color: #888; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+.stat { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; border-left: 3px solid #44ff44; }
+.stat-l { font-size: 12px; color: #aaa; margin-bottom: 5px; }
+.stat-v { font-size: 24px; font-weight: bold; }
+.controls { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+.ctrl-l { font-size: 12px; color: #aaa; min-width: 60px; }
+.fb { background: #1a1a2e; border: 1px solid #44ff44; color: #44ff44; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; transition: all 0.2s; }
+.fb:hover, .fb.on { background: #44ff44; color: #1a1a2e; }
+.search { background: #1a1a2e; border: 1px solid #44ff44; color: #e0e0e0; padding: 6px 10px; border-radius: 4px; font-size: 12px; flex: 1; min-width: 200px; }
+.search::placeholder { color: #666; }
+#cards-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 15px; }
+.card { background: rgba(255,255,255,0.02); border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+.card-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(68, 255, 68, 0.05); cursor: pointer; border-bottom: 1px solid #333; gap: 10px; }
+.score-badge { background: #44ff44; color: #1a1a2e; padding: 6px 12px; border-radius: 4px; font-weight: bold; font-size: 14px; min-width: 45px; text-align: center; }
+.grade-badge { background: #ffaa00; color: #1a1a2e; padding: 5px 10px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+.sector-badge { background: #2288ff; color: white; padding: 4px 8px; border-radius: 3px; font-size: 9px; }
+.card-body { padding: 15px; display: none; }
+.card-body.show { display: block; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 15px; }
+.stat { font-size: 12px; }
+.stat-box { background: rgba(68, 255, 68, 0.05); padding: 10px; border-radius: 4px; border-left: 2px solid #44ff44; }
+.stat-label { font-size: 10px; color: #888; margin-bottom: 3px; }
+.stat-value { font-size: 13px; font-weight: bold; color: #44ff44; }
+.stat-note { font-size: 9px; color: #666; margin-top: 2px; }
+.section-title { font-size: 11px; font-weight: bold; color: #44ff44; margin-top: 12px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.disc { text-align: center; font-size: 10px; color: #666; margin-top: 30px; padding-top: 15px; border-top: 1px solid #333; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>⚡ EXPLOSIVE SWING DETECTION ENGINE v2.0</h1>
+    <p>10-25% Rallies in 3-10 Days | NIFTY 500 Universe | 24 May 2026, 04:35 PM</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-l">🔥 FIRE (≥120)</div><div class="stat-v" style="color:#ff4444">0</div></div>
+    <div class="stat"><div class="stat-l">✅ STRONG (100-119)</div><div class="stat-v" style="color:#44ff44">0</div></div>
+    <div class="stat"><div class="stat-l">⚠️ WATCH (70-99)</div><div class="stat-v" style="color:#ffaa00">0</div></div>
+    <div class="stat"><div class="stat-l">📊 Scanned</div><div class="stat-v">0</div></div>
+  </div>
+
+  <div class="controls">
+    <span class="ctrl-l">Grade:</span>
+    <button class="fb on" onclick="filterGrade(this, 'ALL')">ALL</button>
+    <button class="fb" onclick="filterGrade(this, 'FIRE')">FIRE 🔥</button>
+    <button class="fb" onclick="filterGrade(this, 'STRONG')">STRONG ✅</button>
+    <input type="text" class="search" placeholder="Search symbol…" oninput="searchCards(this.value)">
+  </div>
+
+  <div class="controls" style="margin-bottom:14px;gap:4px">
+    <span class="ctrl-l">Sector:</span>
+    <button class="fb on" onclick="filterSector(this,'ALL')">ALL</button>
+    
+  </div>
+
+  <div id="cards-container">
+    
+  </div>
+
+  <div class="disc">
+    LIVE DATA | EXPLOSIVE SWING DETECTION ENGINE v2.0 | ALL CRITICAL FIXES APPLIED<br>
+    NIFTY 500 UNIVERSE | 300-DAY HISTORY | PRODUCTION READY<br>
+    FOR EDUCATIONAL PURPOSES ONLY | NOT SEBI REGISTERED | CONDUCT YOUR OWN DUE DILIGENCE
+  </div>
+</div>
+
+<script>
+function toggleCard(header) {
+  const body = header.nextElementSibling;
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+let filters = { grade: 'ALL', sector: 'ALL', search: '' };
+function applyFilters() {
+  document.querySelectorAll('.card').forEach(c => {
+    const score = parseInt(c.dataset.score);
+    const sector = c.dataset.sector;
+    const sym = c.querySelector('[style*="Orbitron"]').textContent.toLowerCase();
+    let show = true;
+    if (filters.grade === 'FIRE' && score < 120) show = false;
+    if (filters.grade === 'STRONG' && (score < 100 || score >= 120)) show = false;
+    if (filters.sector !== 'ALL' && sector !== filters.sector) show = false;
+    if (filters.search && !sym.includes(filters.search.toLowerCase())) show = false;
+    c.style.display = show ? '' : 'none';
+  });
+}
+function filterGrade(btn, val) {
+  document.querySelectorAll('.controls:first-of-type .fb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  filters.grade = val;
+  applyFilters();
+}
+function filterSector(btn, val) {
+  document.querySelectorAll('.controls:last-of-type .fb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  filters.sector = val;
+  applyFilters();
+}
+function searchCards(val) {
+  filters.search = val;
+  applyFilters();
+}
+</script>
+</body>
+</html>

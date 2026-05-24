@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local scan outputs (Pages publishes from public/, not these)
+outputs/
+public/
+smc_dashboard.html
+smc_report*.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
